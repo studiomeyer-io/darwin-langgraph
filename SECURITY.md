@@ -115,7 +115,8 @@ The adapter package surfaces the trace contract from `darwin-agents` to consumer
    does not parse, validate, or modify trace fields beyond a shape-guard (`version === 1`,
    arrays for `toolCalls` + `errors`).
 4. **`@langchain/langgraph` peer**. The adapter uses only public exports: `StateGraph`,
-   `Annotation.Root`, `messagesStateReducer`, `isGraphInterrupt`. Internal LangGraph state is
+   `Annotation.Root`, `StateSchema`, `ReducedValue`, `MessagesValue`,
+   `messagesStateReducer`, `isGraphInterrupt`. Internal LangGraph state is
    read via the documented callback contract (`metadata.langgraph_node`, `runId`, `parentRunId`).
 5. **No build scripts.** The package has no `preinstall` / `install` / `postinstall` hooks.
    It does not execute code on `npm install`. `npm pack` produces `dist/` + 3 markdown files +

@@ -1,7 +1,7 @@
 /**
  * darwin-langgraph — LangGraph.js adapter for darwin-agents.
  *
- * Public entry. 11 surfaces + re-exported types + error classes.
+ * Public entry. 14 surfaces + re-exported types + error classes.
  *
  * @example
  * ```ts
@@ -90,6 +90,20 @@ export {
   darwinTrajectoryAccumulatorReducer,
 } from "./darwin-accumulating-annotation.js";
 
+// V0.6 — StateSchema + Zod v4 helpers (Annotation.Root remains exported)
+export {
+  darwinStateSchema,
+  getDarwinStateSchemaFields,
+  darwinMessagesStateSchema,
+  getDarwinMessagesStateSchemaFields,
+  darwinAccumulatingStateSchema,
+  getDarwinAccumulatingStateSchemaFields,
+  darwinTrajectorySchema,
+  darwinTrajectoriesSchema,
+  isDarwinExecutionTrace,
+  type DarwinMessagesState,
+} from "./darwin-state-schema.js";
+
 // V0.4 — token-budget callbacks (production guard against runaway agents)
 export {
   TokenBudgetCallbackHandler,
@@ -128,4 +142,4 @@ export type {
 } from "./types.js";
 
 /** Adapter version — sync with `package.json` on every release. */
-export const VERSION = "0.5.4";
+export const VERSION = "0.6.0-next.0";

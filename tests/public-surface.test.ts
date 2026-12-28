@@ -60,6 +60,14 @@ describe("public surface — runtime value exports", () => {
     DarwinNodeError: "function",
     DarwinEvolutionHookError: "function",
     DarwinTokenBudgetExceededError: "function",
+    // V0.6 — StateSchema helpers
+    darwinStateSchema: "function",
+    getDarwinStateSchemaFields: "function",
+    darwinMessagesStateSchema: "function",
+    getDarwinMessagesStateSchemaFields: "function",
+    darwinAccumulatingStateSchema: "function",
+    getDarwinAccumulatingStateSchemaFields: "function",
+    isDarwinExecutionTrace: "function",
   };
 
   for (const [name, kind] of Object.entries(expected)) {

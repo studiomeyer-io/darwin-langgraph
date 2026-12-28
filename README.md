@@ -30,12 +30,14 @@ evolve — install this adapter.
 ## Install
 
 ```bash
-npm install darwin-langgraph @langchain/langgraph darwin-agents
+npm install darwin-langgraph @langchain/langgraph darwin-agents zod
 ```
 
-Both `@langchain/langgraph` and `darwin-agents` are declared as
+`@langchain/langgraph`, `darwin-agents`, and `zod` are declared as
 **peer-dependencies** — you control the installed versions, the adapter
-never pins them.
+never pins them. `zod` is required for the V0.6 `StateSchema` helpers
+(`zod@^3.25.32 || ^4.2.0`); LangGraph 1.8 itself already peers the same
+range. Existing `Annotation.Root` graphs keep working.
 
 ## Quick start
 
@@ -76,9 +78,30 @@ console.log(result.output);
 console.log("trajectory:", result.darwinTrajectory);
 ```
 
-## Surfaces (11 total)
+### StateSchema + Zod v4 (LangGraph 1.8, recommended for new graphs)
 
-The adapter exposes 11 public surfaces. Everything is additive across
+```ts
+import { START, StateGraph } from "@langchain/langgraph";
+import { z } from "zod/v4";
+import { createDarwinNode, darwinStateSchema } from "darwin-langgraph";
+
+const State = darwinStateSchema({
+  criticVerdict: z.string().default(""),
+});
+
+const graph = new StateGraph(State)
+  .addNode("critic", createDarwinNode(critic, { outputKey: "criticVerdict" }))
+  .addEdge(START, "critic")
+  .compile();
+```
+
+If the graph already owns a `StateSchema`, skip the helper and map keys
+with `taskKey` / `outputKey` / `trajectoryKey`. Declare those fields on
+the schema so LangGraph keeps the writes.
+
+## Surfaces (14 total)
+
+The adapter exposes 14 public surfaces. Everything is additive across
 versions — older code keeps working. The full list (the table notes the
 version each surface landed in):
 
@@ -95,6 +118,9 @@ version each surface landed in):
 | 9 | `toW3CTraceContext(event, opts?)` *(V0.4)* | Pure mapper to a W3C `traceparent` header value for cross-process span correlation. |
 | 10 | `MAX_KNOWN_TRACE_VERSION` *(V0.4 const)* | Highest `ExecutionTrace.version` this adapter natively understands; `isExecutionTrace` warns once on higher versions but emits them anyway. |
 | 11 | Error classes | `DarwinNodeError` + `DarwinEvolutionHookError` + V0.4 `DarwinTokenBudgetExceededError`. |
+| 12 | `darwinStateSchema(extra?)` *(V0.6)* | `StateSchema` with `task` + `output` + singleton `darwinTrajectory`. Zod v4 field schemas. |
+| 13 | `darwinMessagesStateSchema(extra?)` *(V0.6)* | `StateSchema` variant with LangGraph `MessagesValue`. |
+| 14 | `darwinAccumulatingStateSchema(extra?)` *(V0.6)* | `StateSchema` variant with accumulating `darwinTrajectories`. |
 
 ### 1. `createDarwinNode(agent, opts?)`
 
@@ -220,17 +246,19 @@ mechanism which fires regardless of stream mode.
 
 ## Examples
 
-The [`examples/`](./examples/) directory ships three runnable scripts:
+The [`examples/`](./examples/) directory ships runnable scripts:
 
 - [`01-basic-node.ts`](./examples/01-basic-node.ts) — single Darwin node in a 1-edge graph.
 - [`02-multi-agent-research.ts`](./examples/02-multi-agent-research.ts) — researcher → critic → writer pipeline with per-node trajectories.
 - [`03-hitl-with-darwin.ts`](./examples/03-hitl-with-darwin.ts) — LangGraph `interrupt()` before a Darwin agent runs, with `Command({ resume: ... })` to continue.
+- [`05-stateschema-hitl.ts`](./examples/05-stateschema-hitl.ts) — V0.6 `StateSchema` + Zod v4 critic graph with `interrupt()` / `Command({ resume })`.
 
 ## Compatibility matrix
 
 | `darwin-langgraph` | `darwin-agents` | `@langchain/langgraph` | Status |
 |---|---|---|---|
-| `0.5.4` | `>=0.5.0-alpha.1 <1.0.0` | `^1.3.0 \|\| ^1.4.0` | stable / `latest` (this release) |
+| `0.6.0-next.0` | `>=0.5.0-alpha.1 <1.0.0` | `>=1.3.0 <2.0.0` | unreleased — LangGraph 1.8.x + `StateSchema` / Zod v4; `Annotation.Root` still supported |
+| `0.5.4` | `>=0.5.0-alpha.1 <1.0.0` | `^1.3.0 \|\| ^1.4.0` | previous `latest` |
 | `0.5.3` | `>=0.5.0-alpha.1 <0.11.0` | `^1.3.0 \|\| ^1.4.0` | superseded — peer cap breaks/downgrades `darwin-agents ≥ 0.11` installs |
 | `0.5.0` – `0.5.2` | `>=0.5.0-alpha.1 <0.8.0` | `^1.3.0 \|\| ^1.4.0` | superseded — peer range blocks `darwin-agents ≥ 0.8` installs |
 | `0.4.0-alpha.x` | `^0.5.0-alpha.1` | `^1.3.0` | superseded |
@@ -426,15 +454,16 @@ delete process.env.ANTHROPIC_API_KEY; // enforce Max-Plan subscription
 
 ## Versioning
 
-`darwin-langgraph@0.5.4` is the current **stable** release on the
-`latest` dist-tag — `npm install darwin-langgraph` resolves to it (no
-`@alpha` needed). The adapter tracks `darwin-agents` and is verified
-against the latest `@langchain/langgraph` 1.x — see the compatibility
-matrix above. When `@langchain/langgraph` 2.x lands, the adapter ships a
-new major within the same minor of the underlying Darwin release.
+`darwin-langgraph@0.6.0-next.0` is the unreleased LangGraph 1.8 /
+`StateSchema` line on this branch. The current **stable** npm `latest`
+remains `0.5.4` until this work is published. The adapter tracks
+`darwin-agents` and is verified against `@langchain/langgraph` 1.8.x —
+see the compatibility matrix above. When `@langchain/langgraph` 2.x
+lands, the adapter ships a new major within the same minor of the
+underlying Darwin release.
 
 ```bash
-npm install darwin-langgraph @langchain/langgraph darwin-agents
+npm install darwin-langgraph @langchain/langgraph darwin-agents zod
 ```
 
 ## Credits

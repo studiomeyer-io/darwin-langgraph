@@ -3,6 +3,46 @@
 All notable changes to `darwin-langgraph` are documented here.
 The project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.6.0-next.0] — 2026-12-28
+
+Unreleased compatibility release for LangGraph.js 1.8.x. New graphs can
+use `StateSchema` + Zod v4; existing `Annotation.Root` consumers keep
+working. No npm publish from this branch.
+
+### Added
+
+- **`darwinStateSchema(extra?)`**, **`darwinMessagesStateSchema(extra?)`**,
+  **`darwinAccumulatingStateSchema(extra?)`** and the matching
+  `getDarwin*StateSchemaFields()` helpers. These are the `StateSchema`
+  counterparts of the existing `Annotation.Root` factories. Field schemas
+  are Zod v4 (`zod/v4`).
+- **Integration coverage** for `@langchain/langgraph` 1.8.x: `StateGraph`
+  with `StateSchema`, `createDarwinNode` in the graph,
+  `DarwinCallbackHandler`, accumulating trajectories, and
+  `interrupt()` / `Command({ resume })`.
+- Example [`examples/05-stateschema-hitl.ts`](./examples/05-stateschema-hitl.ts).
+
+### Changed
+
+- **Peer range for `@langchain/langgraph`** is now `>=1.3.0 <2.0.0`
+  (was `^1.3.0 || ^1.4.0`). The old caret pair already admitted 1.8
+  semver-wise, but the documented range stopped at 1.4. Compatibility is
+  verified against 1.8.2; `Annotation.Root` graphs from 1.3/1.4 stay in
+  range.
+- **`zod` is a peer** (`^3.25.32 || ^4.2.0`), matching LangGraph's own
+  peer range, because the new helpers construct Zod schemas.
+- `createDarwinNode` default keys still match both `darwinAnnotation()`
+  and `darwinStateSchema()`. A consumer-owned `StateSchema` works when
+  the Darwin keys are declared on that schema or mapped via
+  `taskKey` / `outputKey` / `trajectoryKey`.
+
+### Compatibility notes
+
+- `darwinAnnotation()`, `darwinMessagesAnnotation()`, and
+  `darwinAccumulatingAnnotation()` remain exported and tested.
+- `StateSchema` has been a public LangGraph export since the 1.3 line
+  this adapter already supported; 1.8 recommends it over `Annotation.Root`.
+
 ## [0.5.4] — 2026-07-16
 
 Install-fix release, second of its kind — and the last: the peer-range policy

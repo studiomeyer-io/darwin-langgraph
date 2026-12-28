@@ -75,6 +75,7 @@ afterEach(() => vi.restoreAllMocks());
 describe("VERSION", () => {
   it("matches the major.minor.patch tag we publish under", () => {
     expect(VERSION).toMatch(/^\d+\.\d+\.\d+(-[a-z]+\.\d+)?$/);
+    expect(VERSION).toBe("0.6.0-next.0");
   });
 });
 

@@ -16,7 +16,9 @@
  *     with the shape `(state, config?) => Partial<State>` as a NodeAction;
  *     leaving the return type generic-free keeps the public API trivial
  *     to consume from JS and TS alike. Strong typing is recovered via
- *     `darwinAnnotation()` on the StateGraph side.
+ *     `darwinAnnotation()` or `darwinStateSchema()` on the StateGraph side.
+ *     The node reads keys off whatever state object LangGraph passes —
+ *     `Annotation.Root` and `StateSchema` both surface a plain object.
  *   - **`runAgent` errors are wrapped** in `DarwinNodeError` so consumers
  *     can `instanceof`-check adapter failures vs upstream failures.
  *   - **`opts.onResult` is fire-and-forget swallowed.** A user callback
@@ -142,8 +144,9 @@ export interface DarwinNodeAttemptInfo {
  * Options accepted by {@link createDarwinNode}.
  *
  * All keys are optional. Defaults match the channel names returned by
- * {@link darwinAnnotation} so the most common case (`createDarwinNode(myAgent)`
- * inside `darwinAnnotation()`) needs zero configuration.
+ * {@link darwinAnnotation} and {@link darwinStateSchema} so the most
+ * common case (`createDarwinNode(myAgent)` inside either helper) needs
+ * zero configuration.
  */
 export interface CreateDarwinNodeOptions {
   /** State property to read the task from. Default: `"task"`. */
